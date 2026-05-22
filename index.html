@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>共享一周计划表</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --panel: #ffffff;
+      --ink: #20242c;
+      --muted: #687082;
+      --line: #dfe4ec;
+      --brand: #1f7a63;
+      --brand-dark: #155746;
+      --accent: #f3b23c;
+      --danger: #b84040;
+      --ok: #277a44;
+      --shadow: 0 14px 38px rgba(28, 36, 48, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(31, 122, 99, 0.12), transparent 260px),
+        var(--bg);
+    }
+
+    .app {
+      width: min(1240px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 28px 0 40px;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .toolbar,
+    .person-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .toolbar {
+      justify-content: flex-end;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      border-color: #bac5d4;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.56;
+      transform: none;
+    }
+
+    .primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .primary:hover {
+      background: var(--brand-dark);
+      border-color: var(--brand-dark);
+    }
+
+    .danger {
+      color: var(--danger);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .sidebar,
+    .editor {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar {
+      padding: 14px;
+      position: sticky;
+      top: 12px;
+    }
+
+    .sidebar h2,
+    .editor h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .new-person {
+      display: grid;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      outline: 0;
+      padding: 10px 11px;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+      font-size: 15px;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: rgba(243, 178, 60, 0.85);
+      box-shadow: 0 0 0 3px rgba(243, 178, 60, 0.20);
+    }
+
+    .people {
+      display: grid;
+      gap: 8px;
+      max-height: calc(100vh - 230px);
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .person {
+      width: 100%;
+      justify-content: flex-start;
+      min-height: 48px;
+      padding: 8px 10px;
+      text-align: left;
+      white-space: normal;
+    }
+
+    .person.active {
+      background: #eef8f4;
+      border-color: rgba(31, 122, 99, 0.45);
+    }
+
+    .person-name {
+      display: block;
+      width: 100%;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .person-goal {
+      display: block;
+      width: 100%;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .editor {
+      overflow: hidden;
+    }
+
+    .editor-top {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .table-shell {
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    tr:last-child th,
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    th:last-child,
+    td:last-child {
+      border-right: 0;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      height: 48px;
+      background: #eef8f4;
+      color: #173f35;
+      font-size: 15px;
+      text-align: center;
+    }
+
+    .time-head,
+    .time-cell {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      width: 92px;
+      background: #fafbfd;
+      text-align: center;
+    }
+
+    .time-head {
+      z-index: 4;
+      background: #e6f2ee;
+    }
+
+    .time-cell {
+      padding: 12px 8px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    td textarea {
+      display: block;
+      min-height: 70px;
+      border: 0;
+      border-radius: 0;
+      resize: vertical;
+      background: transparent;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    td textarea:focus {
+      border: 0;
+      background: #fff8e7;
+      box-shadow: inset 0 0 0 2px rgba(243, 178, 60, 0.48);
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .cloud {
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .cloud.offline {
+      color: var(--danger);
+    }
+
+    .empty {
+      padding: 24px 14px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 860px) {
+      .app {
+        width: min(100% - 18px, 1240px);
+        padding-top: 18px;
+      }
+
+      header,
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .toolbar {
+        justify-content: flex-start;
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      .people {
+        max-height: 230px;
+      }
+
+      .editor-top {
+        grid-template-columns: 1fr;
+      }
+
+      button {
+        flex: 1 1 calc(50% - 8px);
+      }
+
+      table {
+        min-width: 760px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>共享一周计划表</h1>
+        <p class="subtitle">朋友们打开同一个链接后，可以新增自己的名字，查看并编辑所有人的周一到周五计划。</p>
+      </div>
+      <div class="toolbar" aria-label="页面操作">
+        <button class="primary" id="shareBtn" type="button">复制链接</button>
+        <button id="refreshBtn" type="button">刷新数据</button>
+      </div>
+    </header>
+
+    <section class="layout">
+      <aside class="sidebar">
+        <h2>填写的人</h2>
+        <div class="new-person">
+          <input id="newName" type="text" placeholder="输入姓名">
+          <button class="primary" id="addPersonBtn" type="button">新增计划表</button>
+        </div>
+        <div class="people" id="peopleList">
+          <div class="empty">正在连接云端...</div>
+        </div>
+      </aside>
+
+      <section class="editor" aria-label="计划表编辑区">
+        <div class="editor-top">
+          <div class="field">
+            <label for="owner">姓名</label>
+            <input id="owner" type="text" placeholder="先新增或选择一个人">
+          </div>
+          <div class="field">
+            <label for="week">周次</label>
+            <input id="week" type="text" placeholder="例如：5月第4周">
+          </div>
+          <div class="field">
+            <label for="goal">本周目标</label>
+            <input id="goal" type="text" placeholder="例如：复习、运动、早睡">
+          </div>
+        </div>
+
+        <div class="table-shell">
+          <table>
+            <thead>
+              <tr id="headRow">
+                <th class="time-head">时间</th>
+              </tr>
+            </thead>
+            <tbody id="planBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <div class="status">
+      <span id="saveStatus">请选择或新增一个人</span>
+      <span class="cloud offline" id="cloudStatus">云端未配置</span>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
+  <script>
+    const days = ["周一", "周二", "周三", "周四", "周五"];
+    const headRow = document.querySelector("#headRow");
+    const planBody = document.querySelector("#planBody");
+    const peopleList = document.querySelector("#peopleList");
+    const saveStatus = document.querySelector("#saveStatus");
+    const cloudStatus = document.querySelector("#cloudStatus");
+    const addPersonBtn = document.querySelector("#addPersonBtn");
+    const refreshBtn = document.querySelector("#refreshBtn");
+    const shareBtn = document.querySelector("#shareBtn");
+    const newName = document.querySelector("#newName");
+    const metaInputs = {
+      owner: document.querySelector("#owner"),
+      week: document.querySelector("#week"),
+      goal: document.querySelector("#goal")
+    };
+
+    let db = null;
+    let channel = null;
+    let selectedId = "";
+    let people = {};
+    let saveTimer = 0;
+    let applyingRemoteData = false;
+
+    function buildTable() {
+      days.forEach((day) => {
+        const th = document.createElement("th");
+        th.textContent = day;
+        headRow.appendChild(th);
+      });
+
+      for (let hour = 7; hour <= 22; hour += 1) {
+        const tr = document.createElement("tr");
+        const time = document.createElement("th");
+        time.className = "time-cell";
+        time.scope = "row";
+        time.textContent = `${String(hour).padStart(2, "0")}:00`;
+        tr.appendChild(time);
+
+        days.forEach((day) => {
+          const td = document.createElement("td");
+          const textarea = document.createElement("textarea");
+          textarea.placeholder = "填写安排";
+          textarea.dataset.day = day;
+          textarea.dataset.hour = String(hour);
+          textarea.disabled = true;
+          td.appendChild(textarea);
+          tr.appendChild(td);
+        });
+
+        planBody.appendChild(tr);
+      }
+    }
+
+    function getSlotKey(textarea) {
+      return `${textarea.dataset.day}-${textarea.dataset.hour}`;
+    }
+
+    function collectPlan() {
+      const slots = {};
+      document.querySelectorAll("textarea[data-day]").forEach((textarea) => {
+        slots[getSlotKey(textarea)] = textarea.value;
+      });
+
+      return {
+        name: metaInputs.owner.value.trim(),
+        week: metaInputs.week.value.trim(),
+        goal: metaInputs.goal.value.trim(),
+        slots,
+        updated_at: new Date().toISOString()
+      };
+    }
+
+    function applyPlan(person) {
+      applyingRemoteData = true;
+      metaInputs.owner.value = person?.name || "";
+      metaInputs.week.value = person?.week || "";
+      metaInputs.goal.value = person?.goal || "";
+
+      const slots = person?.slots || {};
+      document.querySelectorAll("textarea[data-day]").forEach((textarea) => {
+        textarea.value = slots[getSlotKey(textarea)] || "";
+        textarea.disabled = !selectedId;
+      });
+      Object.values(metaInputs).forEach((input) => {
+        input.disabled = !selectedId;
+      });
+      applyingRemoteData = false;
+    }
+
+    function renderPeople() {
+      const items = Object.entries(people).sort((a, b) => {
+        const nameA = a[1].name || "";
+        const nameB = b[1].name || "";
+        return nameA.localeCompare(nameB, "zh-CN");
+      });
+
+      if (!items.length) {
+        peopleList.innerHTML = '<div class="empty">还没有人填写，先新增一个名字。</div>';
+        selectedId = "";
+        applyPlan(null);
+        return;
+      }
+
+      peopleList.innerHTML = "";
+      items.forEach(([id, person]) => {
+        const button = document.createElement("button");
+        button.className = `person${id === selectedId ? " active" : ""}`;
+        button.type = "button";
+        button.dataset.id = id;
+        button.innerHTML = `
+          <span>
+            <span class="person-name"></span>
+            <span class="person-goal"></span>
+          </span>
+        `;
+        button.querySelector(".person-name").textContent = person.name || "未命名";
+        button.querySelector(".person-goal").textContent = person.goal || "暂无目标";
+        peopleList.appendChild(button);
+      });
+
+      if (!selectedId || !people[selectedId]) {
+        selectedId = items[0][0];
+      }
+      applyPlan(people[selectedId]);
+      peopleList.querySelector(`[data-id="${selectedId}"]`)?.classList.add("active");
+    }
+
+    function setCloudStatus(text, ok = false) {
+      cloudStatus.textContent = text;
+      cloudStatus.classList.toggle("offline", !ok);
+    }
+
+    function hasSupabaseConfig() {
+      const config = window.supabaseConfig || {};
+      return Boolean(config.url && config.key);
+      }
+
+    function connectCloud() {
+      if (!hasSupabaseConfig()) {
+        setCloudStatus("请先填写 supabase-config.js");
+        peopleList.innerHTML = '<div class="empty">还没有连接云端。请按照 README.md 配置 Supabase 后再发布链接。</div>';
+        disableEditing(true);
+        return;
+      }
+
+      try {
+        db = supabase.createClient(window.supabaseConfig.url, window.supabaseConfig.key);
+        setCloudStatus("正在连接云端...");
+        loadPlans();
+        subscribePlans();
+      } catch (error) {
+        console.error(error);
+        setCloudStatus("云端初始化失败");
+      }
+    }
+
+    async function loadPlans() {
+      const { data, error } = await db
+        .from("weekly_plans")
+        .select("*")
+        .order("created_at", { ascending: true });
+
+      if (error) {
+        console.error(error);
+        setCloudStatus("云端连接失败");
+        saveStatus.textContent = "请检查 Supabase 数据表和权限规则";
+        return;
+      }
+
+      people = {};
+      data.forEach((person) => {
+        people[person.id] = person;
+      });
+      renderPeople();
+      setCloudStatus("云端已同步", true);
+    }
+
+    function subscribePlans() {
+      if (channel) {
+        db.removeChannel(channel);
+      }
+
+      channel = db
+        .channel("weekly_plans_changes")
+        .on("postgres_changes", {
+          event: "*",
+          schema: "public",
+          table: "weekly_plans"
+        }, () => {
+          loadPlans();
+        })
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") {
+            setCloudStatus("云端已同步", true);
+          }
+        });
+    }
+
+    function disableEditing(disabled) {
+      Object.values(metaInputs).forEach((input) => {
+        input.disabled = disabled;
+      });
+      document.querySelectorAll("textarea[data-day]").forEach((textarea) => {
+        textarea.disabled = disabled;
+      });
+      addPersonBtn.disabled = disabled;
+      refreshBtn.disabled = disabled;
+    }
+
+    async function addPerson() {
+      const name = newName.value.trim();
+      if (!name || !db) return;
+
+      const { data, error } = await db.from("weekly_plans").insert({
+        name,
+        week: "",
+        goal: "",
+        slots: {},
+        updated_at: new Date().toISOString()
+      }).select("id").single();
+
+      if (error) throw error;
+      selectedId = data.id;
+      newName.value = "";
+      saveStatus.textContent = "已新增，正在同步...";
+      await loadPlans();
+    }
+
+    async function saveSelectedPlan() {
+      if (!selectedId || !db) return;
+      const data = collectPlan();
+      if (!data.name) {
+        saveStatus.textContent = "姓名不能为空";
+        return;
+      }
+
+      const { error } = await db
+        .from("weekly_plans")
+        .update(data)
+        .eq("id", selectedId);
+
+      if (error) throw error;
+      saveStatus.textContent = `已保存 ${new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })}`;
+    }
+
+    function scheduleSave() {
+      if (applyingRemoteData || !selectedId || !db) return;
+      saveStatus.textContent = "正在自动保存...";
+      window.clearTimeout(saveTimer);
+      saveTimer = window.setTimeout(() => {
+        saveSelectedPlan().catch((error) => {
+          console.error(error);
+          saveStatus.textContent = "保存失败，请检查网络";
+        });
+      }, 450);
+    }
+
+    async function copyShareLink() {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        saveStatus.textContent = "链接已复制";
+      } catch {
+        saveStatus.textContent = "请复制浏览器地址栏里的链接";
+      }
+    }
+
+    buildTable();
+    connectCloud();
+
+    addPersonBtn.addEventListener("click", () => {
+      addPerson().catch((error) => {
+        console.error(error);
+        saveStatus.textContent = "新增失败，请检查网络";
+      });
+    });
+
+    newName.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        addPersonBtn.click();
+      }
+    });
+
+    peopleList.addEventListener("click", (event) => {
+      const button = event.target.closest(".person");
+      if (!button) return;
+      selectedId = button.dataset.id;
+      renderPeople();
+    });
+
+    document.addEventListener("input", (event) => {
+      if (event.target.matches("textarea, #owner, #week, #goal")) {
+        scheduleSave();
+      }
+    });
+
+    refreshBtn.addEventListener("click", () => {
+      if (channel) db.removeChannel(channel);
+      connectCloud();
+    });
+
+    shareBtn.addEventListener("click", copyShareLink);
+  </script>
+</body>
+</html>
